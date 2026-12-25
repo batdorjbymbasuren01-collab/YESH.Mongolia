@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="mn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ЭЕШ: сул талаа ол</title>
+<meta name="claude:search" content="Математик, англи хэл, физикийн богино тестээр сул сэдвийг илрүүлж, дасгал хийлгээд ахицыг харьцуулдаг вэб апп. ЭЕШ-д бэлтгэх дасгалжуулагч.">
+<style>
+:root{--bg:#eef3f8;--card:#fff;--ink:#14243b;--blue:#1f5fd0;--line:#c5d3e6;--good:#137a4b;--bad:#b3362b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101a2b;--card:#18253a;--ink:#e8eef8;--blue:#7aa7ff;--line:#33476a;--good:#62d39b;--bad:#ff8b7f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101a2b;--card:#18253a;--ink:#e8eef8;--blue:#7aa7ff;--line:#33476a;--good:#62d39b;--bad:#ff8b7f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:1.5rem 1rem}
+h1{font-size:2rem;line-height:1.15;margin:.2rem 0 1rem}
+button{display:block;width:100%;text-align:left;margin:.55rem 0;padding:.8rem 1rem;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:8px;cursor:pointer}
+button:hover:enabled,button:focus-visible{border-color:var(--blue)}
+.go{background:var(--blue);border-color:var(--blue);color:var(--bg);font-weight:600}
+.ok{border-color:var(--good)}.no{border-color:var(--bad)}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:.2rem 0 1rem}
+.bar i{display:block;height:100%;background:var(--blue)}
+:root,:root[data-theme]{--bg:#050a18;--card:#0f1d3d;--ink:#eef5ff;--blue:#38c6ff;--line:#2a4a8a;--good:#4be3a0;--bad:#ff7d8d;color-scheme:dark}
+body{background:linear-gradient(160deg,#050a18,#0b1f52 60%,#050a18) fixed;min-height:100vh}
+h1{color:#7fd8ff}
+button{border-left:8px solid #2f6bff}
+.go{background:linear-gradient(90deg,#2f6bff,#38c6ff);color:#050a18}
+.bar i{background:linear-gradient(90deg,#2f6bff,#4ff0ff)}
+h2{font-size:1.25rem}button{border-radius:14px}.card{font-size:1.3rem;font-weight:700;padding:1.4rem;color:#fff;border:0}.c0{background:linear-gradient(120deg,#2456d6,#38a8ff)}.c1{background:linear-gradient(120deg,#4b2fc4,#3f7bff)}.c2{background:linear-gradient(120deg,#08708f,#22c3d6)}.quit{border:0;background:none;text-align:center;opacity:.7}
+</style></head><body><main id="app"></main>
+<script>
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+// [асуулт, зөв хариу, буруу хариунууд, тайлбар]
+const num=(q,a,u,why)=>[q,a+u,[a+R(1,3),a-R(1,3),a*2+4].map(v=>v+u),why];
+const gen={
+"Математик":{
+"Шугаман тэгшитгэл":()=>{const x=R(2,12),a=R(2,9),b=R(1,20);return num(`${a}x + ${b} = ${a*x+b} бол x = ?`,x,"",`${b}-г хасаад ${a}-д хуваана.`)},
+"Хувь":()=>{const p=R(1,9)*10,n=R(2,30)*10;return num(`${n}-ийн ${p}% хэд вэ?`,n*p/100,"",`${n} × ${p} / 100`)},
+"Зэрэг":()=>{const b=R(2,5),n=R(2,4);return num(`${b}^${n} = ?`,b**n,"",`${b}-г ${n} удаа үржүүлнэ.`)},
+"Арифметик прогресс":()=>{const a=R(1,9),d=R(2,7),n=R(5,15);return num(`a₁ = ${a}, d = ${d} бол ${n}-р гишүүн?`,a+(n-1)*d,"","aₙ = a₁ + (n − 1)d")},
+"Уламжлал":()=>{const a=R(2,6),b=R(2,9),x=R(2,5);return num(`f(x) = ${a}x² + ${b}x бол f′(${x}) = ?`,2*a*x+b,"",`f′(x) = ${2*a}x + ${b}`)}},
+"Физик":{
+"Хөдөлгөөн":()=>{const v=R(3,25),t=R(3,12);return num(`Бие ${t} секундэд ${v*t} м явав. Хурд нь?`,v," м/с","v = s / t")},
+"Ньютоны хууль":()=>{const m=R(2,20),a=R(2,9);return num(`${m} кг биед ${a} м/с² хурдатгал өгөх хүч?`,m*a," Н","F = ma")},
+"Кинетик энерги":()=>{const m=R(1,10)*2,v=R(2,10);return num(`${m} кг бие ${v} м/с хурдтай бол кинетик энерги?`,m*v*v/2," Ж","E = mv² / 2")},
+"Нягт":()=>{const p=R(2,12)*100,V=R(2,9);return num(`${p*V} кг масстай, ${V} м³ эзэлхүүнтэй биеийн нягт?`,p," кг/м³","ρ = m / V")},
+"Омын хууль":()=>{const i=R(2,8),r=R(3,20);return num(`Эсэргүүцэл ${r} Ом, гүйдэл ${i} А бол хүчдэл?`,i*r," В","U = IR")}}};
+const E=(s,why)=>s.split(";").map(l=>{const [q,a,...w]=l.split("|");return [q,a,w,why]});
+const eng={
+"Цаг (tenses)":E("She ___ to school every day.|goes|go|going|gone;I ___ him yesterday.|saw|see|seen|have seen;Look! It ___ now.|is snowing|snows|snowed|snow;They ___ here since 2020.|have lived|live|are living|lived;We ___ TV when he called.|were watching|watch|are watching|have watched;By now she ___ her homework.|has finished|finish|finishing|is finish","Үйлдэл хэзээ болсныг заасан үгийг (every day, yesterday, since) хар."),
+"Угтвар үг":E("The class starts ___ 8 o'clock.|at|in|on|for;My birthday is ___ May.|in|at|on|by;We meet ___ Monday.|on|in|at|to;He is good ___ math.|at|in|on|for;I am interested ___ physics.|in|at|on|about;It depends ___ the weather.|on|of|from|at","Цаг: at, өдөр: on, сар: in. good at, interested in, depend on."),
+"Харьцуулах зэрэг":E("This book is ___ than that one.|more interesting|interesting|most interesting|interestinger;He is the ___ boy in class.|tallest|taller|tall|most tall;My bag is ___ than yours.|heavier|heavy|heaviest|more heavy;Today is ___ than yesterday.|worse|bad|worst|more bad;She runs as ___ as me.|fast|faster|fastest|more fast;It is the ___ film I know.|best|good|better|most good","than: -er / more. the: -est / most. as ... as: үндсэн хэлбэр."),
+"Үйлдэгдэх хэв":E("English ___ all over the world.|is spoken|speaks|is speak|speaking;The bridge ___ in 1990.|was built|built|is build|has build;The letter will ___ tomorrow.|be sent|send|sent|be send;My bike has ___ .|been stolen|stolen|be stolen|being stole;The room is ___ now.|being cleaned|cleaning|clean by|been cleaned;Cars ___ in Japan.|are made|make|is made|making","be + V3. Цагийг be үйл үг заана."),
+"Нөхцөл өгүүлбэр":E("If it rains, we ___ home.|will stay|stayed|would stayed|staying;If I ___ rich, I would travel.|were|am|will be|be;If you heat ice, it ___.|melts|melted|would melt|melting;If she had studied, she ___ passed.|would have|will have|will|had;I would help if I ___ time.|had|have|will have|has;If he ___ early, he will catch the bus.|leaves|will leave|left|leaving","0: present, present. 1: present, will. 2: past, would. 3: had done, would have done.")};
+const topics=s=>Object.keys(s==="Англи хэл"?eng:gen[s]);
+const make=(s,t,i)=>s==="Англи хэл"?eng[t][i]:gen[s][t]();
+const app=document.getElementById("app");
+let subj,pre,weak;
+function el(tag,text,cls,on){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;if(on)e.onclick=on;app.append(e);return e}
+function clear(title){app.textContent="";el("h1",title);scrollTo(0,0)}
+function quiz(list,title,practice,done){let n=0;const score={};
+(function show(){if(n===list.length)return done(score);
+const [t,[q,a,w,why]]=list[n];clear(title);bar(`${n+1} / ${list.length} · ${t}`,Math.round(n/list.length*100));el("h2",q);
+score[t]=score[t]||[0,0];let answered=false;
+const btns=mix([a,...w]).map((o,k)=>{const b=el("button","ABCD"[k]+". "+o,"",()=>{if(answered)return;answered=true;score[t][1]++;if(o===a)score[t][0]++;
+if(!practice){n++;return show()}
+btns.forEach(x=>{x.disabled=true;if(x.textContent.slice(3)===a){x.className="ok";x.textContent+=" ✓"}});if(o!==a){b.className="no";b.textContent+=" ✗"}
+el("p",why);el("button","Дараагийн асуулт","go",()=>{n++;show()})});return b});el("button","✕ Гарах","quit",()=>menu(subj))})()}
+function test(idx,done){quiz(mix(topics(subj).flatMap(t=>idx.map(i=>[t,make(subj,t,i)]))),subj+": тест",false,done)}
+const pct=([c,n])=>Math.round(c/n*100);
+function bar(label,p){el("div",`${label}: ${p}%`);const d=el("div","","bar"),i=document.createElement("i");i.style.width=p+"%";d.append(i)}
+function result(r){clear("Таны дүн");topics(subj).forEach(t=>bar(t,pct(r[t])));
+const low=Math.min(...topics(subj).map(t=>pct(r[t])));weak=topics(subj).filter(t=>pct(r[t])===low);
+el("p",low===100?"Бүгд зөв байна. Давтаж бататгаарай.":"Хамгийн сул: "+weak.join(", "));
+el("button","Сул сэдвээ давтах","go",()=>quiz(weak.flatMap(t=>[2,3].map(i=>[t,make(subj,t,i)])),"Дасгал",true,()=>test([4,5],compare)));
+el("button","Өөр хичээл сонгох","",home)}
+function compare(post){clear("Өмнө ба дараа");topics(subj).forEach(t=>{bar(t+" (өмнө)",pct(pre[t]));bar(t+" (дараа)",pct(post[t]))});
+el("button","Эхлэл рүү буцах","go",home)}
+const BANK={
+"Математик":{key:"BCADBCADBCADBACDBCADBCADBCADBCADBCADBCADBCADBCADBC",parts:[[9,"Тоо ба алгебр"],[20,"Тэгшитгэл"],[27,"Функц ба дараалал"],[32,"Тригонометр"],[37,"Уламжлал, интеграл"],[47,"Геометр"],[50,"Магадлал"]],q:`2³ · 2² = ?~16~32~64~10
+√144 + √25 = ?~13~15~17~19
+3/4 + 5/6 = ?~19/12~8/10~4/5~17/12
+200-ийн 35% хэд вэ?~35~60~75~70
+log₂32 = ?~4~5~6~16
+lg100 + lg1000 = ?~3~4~5~6
+|−7| + |3| = ?~10~4~−4~−10
+(x + 3)² = ?~x² + 9~x² + 3x + 9~x² + 6x + 6~x² + 6x + 9
+x² − 16 = ?~(x − 4)²~(x − 4)(x + 4)~(x − 8)(x + 2)~(x + 4)²
+5x − 7 = 18, x = ?~3~4~5~6
+x² − 5x + 6 = 0 язгуурууд?~2; 3~−2; −3~1; 6~−1; 6
+x² + 4x + 4 = 0, x = ?~2~4~−4~−2
+2x + 3 > 11~x < 4~x > 4~x > 7~x < 7
+x + y = 10, x − y = 4~(7; 3)~(6; 4)~(8; 2)~(3; 7)
+2ˣ = 64, x = ?~4~5~6~8
+3ˣ⁻¹ = 27, x = ?~2~3~5~4
+log₃x = 4, x = ?~12~81~64~27
+2x² − 3x − 2 = 0 дискриминант?~−7~17~25~9
+x² − 7x + 10 = 0 язгууруудын нийлбэр?~7~−7~10~−10
+|x − 2| = 5, x = ?~7~−7; 3~3; 7~−3; 7
+f(x) = 3x − 4, f(5) = ?~15~11~19~1
+y = x² − 6x + 5 оройн цэг?~(−3; 32)~(6; 5)~(3; −4)~(3; 4)
+y = √(x − 3) тодорхойлогдох муж?~x ≥ 3~x > 3~x ≤ 3~x ≥ 0
+a₁ = 3, d = 4, a₁₀ = ?~43~40~37~39
+1 + 2 + … + 20 = ?~200~210~220~190
+b₁ = 2, q = 3, b₅ = ?~54~486~162~30
+1 + 1/2 + 1/4 + … = ?~2~1,5~4~3
+sin30° + cos60° = ?~0~1/2~√3~1
+tg45° = ?~0~1~√3~1/2
+sin²α + cos²α = ?~0~2~1~sin2α
+Хурц өнцөг, sinα = 3/5, cosα = ?~4/5~3/4~5/3~2/5
+180° хэдэн радиан?~π/2~2π~π/4~π
+(x³ − 2x)′ = ?~x² − 2~3x² − 2~3x² − 2x~3x − 2
+f(x) = x² + 3x, f′(2) = ?~10~5~7~4
+∫2x dx = ?~x² + C~2x² + C~2 + C~x + C
+∫x² dx, 0-ээс 3 хүртэл~27~6~3~9
+y = −x² + 4x хамгийн их утга?~2~4~8~0
+Гурвалжны хоёр өнцөг 50°, 60°. Гурав дахь нь?~60°~80°~70°~90°
+Катетууд 6, 8. Гипотенуз?~10~12~14~9
+Суурь 10, өндөр 6 гурвалжны талбай?~60~16~36~30
+r = 5 дугуйн талбай?~10π~25π~5π~50π
+Суурь 4, 10, өндөр 5 трапецын талбай?~70~20~35~50
+Ирмэг 3 кубын эзлэхүүн?~27~9~54~18
+r = 2, h = 5 цилиндрийн эзлэхүүн?~10π~14π~40π~20π
+(1; 2), (4; 6) цэгийн хоорондох зай?~7~5~√7~25
+a(2; 3), b(4; −1) скаляр үржвэр?~11~8~5~−3
+(0; 1), (2; 5) шулууны өнцгийн коэффициент?~2~4~1/2~3
+Зоос 2 удаа хаяхад хоёул сүлд буух магадлал?~1/2~1/3~3/4~1/4
+5 хүнээс 2-ыг сонгох арга?~20~10~7~25
+4, 8, 6, 10, 12-ын дундаж?~6~7~8~10`},
+"Англи хэл":{key:"BCDABCDABCCDABCDABCDABCDABCDABCDABCDABCDABCDABCDBC",parts:[[10,"Tenses"],[20,"Prepositions"],[30,"Comparison, passive"],[40,"Conditionals, modals"],[50,"Vocabulary, grammar"]],q:`She ___ to school every day.~go~goes~going~gone
+I ___ him yesterday.~see~seen~saw~have seen
+Look! It ___ now.~snows~snowed~snow~is snowing
+They ___ here since 2020.~have lived~live~are living~lived
+We ___ TV when he called.~watch~were watching~have watched~watched
+By the time we arrived, the film ___.~starts~has started~had started~is starting
+I think it ___ tomorrow.~rained~rains yesterday~has rained~will rain
+Water ___ at 100°C.~boils~boil~is boil~boiled
+___ you ever been to Japan?~Did~Have~Are~Do
+He ___ for two hours and is still running.~runs~ran~has been running~had run
+The class starts ___ 8 o'clock.~in~on~at~for
+My birthday is ___ May.~at~on~by~in
+We meet ___ Monday.~on~in~at~to
+He is good ___ math.~in~at~on~for
+It depends ___ the weather.~of~from~on~at
+I am interested ___ physics.~at~on~about~in
+She is afraid ___ dogs.~of~from~at~with
+Listen ___ me.~at~to~for~on
+I have waited ___ two hours.~since~from~for~during
+The cat jumped ___ the table.~in~at~of~onto
+This book is ___ than that one.~more interesting~interesting~most interesting~interestinger
+He is the ___ boy in class.~taller~tallest~tall~most tall
+Today is ___ than yesterday.~bad~worst~worse~more bad
+She runs as ___ as me.~faster~fastest~more fast~fast
+It is the ___ film I know.~best~good~better~most good
+English ___ all over the world.~speaks~is spoken~is speak~speaking
+The bridge ___ in 1990.~built~is build~was built~has build
+The letter will ___ tomorrow.~send~sent~be send~be sent
+My bike has ___.~been stolen~stolen~be stolen~being stole
+The room is ___ now.~cleaning~being cleaned~clean by~been cleaned
+If it rains, we ___ home.~stayed~would stayed~will stay~staying
+If I ___ rich, I would travel.~am~will be~be~were
+If you heat ice, it ___.~melts~would melt~melted~melting
+If she had studied, she ___ passed.~will have~would have~will~had
+You ___ smoke here. It is forbidden.~don't have to~needn't~mustn't~might
+It's Sunday, so I ___ get up early.~mustn't~can't~shouldn't to~don't have to
+When I was five, I ___ swim.~could~can~must~may
+You look ill. You ___ see a doctor.~would~should~might to~shall to
+I wish I ___ more time.~have~will have~had~has
+Unless you hurry, you ___ late.~were~would be~are being~will be
+The opposite of "cheap" is ___.~expensive~small~easy~poor
+A synonym of "big" is ___.~tiny~large~narrow~weak
+I enjoy ___ books.~read~to read~reading~reads
+She decided ___ a doctor.~becoming~become~became~to become
+There isn't ___ milk left.~much~many~few~a
+How ___ students are there?~much~many~long~little
+The man ___ lives next door is a pilot.~which~whose~who~whom is
+He asked me where I ___.~live~do live~am living~lived
+She is ___ honest person.~a~an~the~some
+Neither Tom ___ Ann came.~or~and~nor~but`},"Физик":{key:"BCDABCDABCDABDACBDABCDABCDABCDABCDABCDABCDABCDABCD",parts:[[14,"Механик"],[18,"Даралт, шингэн"],[24,"Дулаан"],[35,"Цахилгаан, соронзон"],[43,"Долгион, оптик"],[50,"Атом, цөм"]],q:`150 м замыг 10 с-д явбал хурд?~10 м/с~15 м/с~140 м/с~1500 м/с
+72 км/цаг = ?~72 м/с~36 м/с~20 м/с~12 м/с
+Тайван байдлаас a = 2 м/с², t = 5 с бол хурд?~2,5 м/с~7 м/с~25 м/с~10 м/с
+Тайван байдлаас a = 4 м/с², t = 3 с бол зам?~18 м~12 м~36 м~6 м
+2 с чөлөөт унасан биеийн хурд? (g = 10)~5 м/с~20 м/с~10 м/с~40 м/с
+3 с чөлөөт унахад туулах зам? (g = 10)~30 м~90 м~45 м~15 м
+m = 5 кг, a = 3 м/с² бол хүч?~8 Н~1,7 Н~2 Н~15 Н
+4 кг биеийн хүндийн хүч? (g = 10)~40 Н~4 Н~14 Н~400 Н
+2 кг, 6 м/с биеийн импульс (кг·м/с)?~3~12~8~36
+20 Н хүч 5 м зөөхөд хийх ажил?~4 Ж~25 Ж~100 Ж~15 Ж
+600 Ж ажлыг 20 с-д хийвэл чадал?~12000 Вт~580 Вт~620 Вт~30 Вт
+2 кг, 10 м/с биеийн кинетик энерги?~100 Ж~20 Ж~200 Ж~40 Ж
+3 кг бие 4 м өндөрт байх потенциал энерги? (g = 10)~12 Ж~120 Ж~70 Ж~7 Ж
+k = 200 Н/м пүрш 0,1 м сунавал уян харимхайн хүч?~2000 Н~2 Н~200 Н~20 Н
+100 Н хүч 0,5 м² талбайд үзүүлэх даралт?~200 Па~50 Па~100 Па~500 Па
+Усны 5 м гүн дэх шингэний даралт?~5 кПа~500 кПа~50 кПа~15 кПа
+800 кг, 0,4 м³ биеийн нягт (кг/м³)?~320~2000~200~3200
+0,02 м³ бие усанд бүрэн живэхэд Архимедын хүч?~20 Н~2 Н~2000 Н~200 Н
+27°C хэдэн кельвин бэ?~300 К~246 К~273 К~327 К
+2 кг усыг 10°C халаах дулаан? (c = 4200)~42 кДж~84 кДж~21 кДж~8,4 кДж
+T тогтмол, хийн эзлэхүүн 2 дахин багасвал даралт?~2 дахин багасна~өөрчлөгдөхгүй~2 дахин ихсэнэ~4 дахин ихсэнэ
+P тогтмол, абсолют температур 2 дахин ихсэхэд эзлэхүүн?~2 дахин багасна~4 дахин ихсэнэ~өөрчлөгдөхгүй~2 дахин ихсэнэ
+Хий 500 Ж дулаан авч 200 Ж ажил хийвэл дотоод энергийн өөрчлөлт?~300 Ж~700 Ж~200 Ж~−300 Ж
+1000 Ж авч 700 Ж-г хөргөгчид өгөх машины АҮК?~70%~30%~43%~17%
+U = 12 В, R = 4 Ом бол гүйдэл?~48 А~8 А~3 А~16 А
+3 Ом, 6 Ом цуваа бол нийт эсэргүүцэл?~2 Ом~3 Ом~18 Ом~9 Ом
+3 Ом, 6 Ом зэрэгцээ бол нийт эсэргүүцэл?~2 Ом~9 Ом~4,5 Ом~0,5 Ом
+U = 220 В, I = 2 А бол чадал?~110 Вт~440 Вт~222 Вт~880 Вт
+100 Вт чийдэн 10 цагт зарцуулах энерги (кВт·цаг)?~10~0,1~1~100
+2 А гүйдлээр 30 с-д өнгөрөх цэнэг?~15 Кл~32 Кл~28 Кл~60 Кл
+Цэгэн цэнэгүүдийн зайг 2 дахин ихэсгэвэл хүч?~4 дахин багасна~2 дахин багасна~2 дахин ихсэнэ~4 дахин ихсэнэ
+Ижил нэрийн цэнэгүүд?~татна~түлхэлцэнэ~үйлчлэлцэхгүй~саармагжина
+C = 2 мкФ, U = 100 В бол цэнэг?~50 мкКл~102 мкКл~200 мкКл~0,02 мкКл
+B = 0,5 Тл, l = 2 м, I = 3 А (перпендикуляр) Амперын хүч?~0,75 Н~5,5 Н~12 Н~3 Н
+Трансформатор: 1000 ба 100 ороодос, 220 В өгвөл гаралт?~22 В~2200 В~110 В~44 В
+Үе 0,2 с бол давтамж?~0,2 Гц~5 Гц~2 Гц~20 Гц
+f = 50 Гц, λ = 4 м бол долгионы хурд?~12,5 м/с~54 м/с~200 м/с~46 м/с
+Математик дүүжингийн уртыг 4 дахин ихэсгэвэл үе?~4 дахин ихсэнэ~2 дахин багасна~өөрчлөгдөхгүй~2 дахин ихсэнэ
+Дуу тархаж чадахгүй орчин?~вакуум~ус~агаар~төмөр
+Тусах өнцөг 35° бол ойх өнцөг?~55°~35°~70°~45°
+F = 0,5 м цуглуулах линзийн оптик хүч?~0,5 дптр~5 дптр~2 дптр~−2 дптр
+Вакуум дахь гэрлийн хурд?~3·10⁵ м/с~340 м/с~3·10⁶ м/с~3·10⁸ м/с
+Цагаан гэрэл призмээр өнгө болон задрах үзэгдэл?~дисперс~дифракц~интерференц~туйлшрал
+Атомын цөм юунаас тогтдог вэ?~протон, электрон~протон, нейтрон~нейтрон, электрон~зөвхөн протон
+Z = 6, A = 14 цөмийн нейтроны тоо?~6~14~8~20
+Альфа бөөм бол?~электрон~фотон~нейтрон~гелийн цөм
+Альфа задралд массын тоо?~4-өөр багасна~2-оор багасна~өөрчлөгдөхгүй~1-ээр ихсэнэ
+Хагас задралын 2 үе өнгөрөхөд задраагүй цөмийн хувь?~50%~25%~75%~0%
+Фотоны энергийн томьёо?~E = mv~E = mgh~E = hν~E = qU²
+Хасах цэнэгтэй бөөм?~протон~нейтрон~фотон~электрон`}};
+const ICON={"Математик":"📐","Физик":"⚛️","Англи хэл":"🔤"};
+function home(){clear("Өнөөдөр юу давтах вэ?");el("p","Хичээлээ сонгоно уу.");Object.keys(ICON).forEach((s,i)=>el("button",ICON[s]+"  "+s,"card c"+i,()=>menu(s)))}
+function menu(s){subj=s;clear(ICON[s]+" "+s);let best;try{best=localStorage.getItem("best"+s)}catch(e){}
+if(best)el("p","50 асуултын шилдэг дүн: "+best+" / 50");
+el("button","🎯 Сул талаа тогтоох тест","go",()=>test([0,1],r=>{pre=r;result(r)}));
+el("button","⚡ 10 санамсаргүй даалгавар","",()=>run(s,mix(items(s)).slice(0,10)));
+el("button","📝 50 асуултын тест","",()=>run(s,mix(items(s)),true));
+if(gen[s])el("button","♾️ Шинэ тоотой 10 бодлого","",()=>quiz(Array.from({length:10},()=>{const t=mix(topics(s))[0];return [t,make(s,t)]}),s,true,r=>finish(s,r)));
+el("h2","Сэдвээр давтах");BANK[s].parts.forEach(p=>el("button",p[1],"",()=>run(s,mix(items(s).filter(x=>x[0]===p[1])))));
+el("button","← Хичээл сонгох","",home)}
+function items(s){const B=BANK[s];return B.q.split("\n").map((l,i)=>{const [q,...o]=l.split("~"),a=o["ABCD".indexOf(B.key[i])];return [B.parts.find(p=>i<p[0])[1],[q,a,o.filter(x=>x!==a),""]]})}
+function run(s,list,full){quiz(list,s,true,r=>finish(s,r,full))}
+function finish(s,r,full){clear("Дүн 🎉");const v=Object.values(r),c=v.reduce((n,x)=>n+x[0],0),n=v.reduce((m,x)=>m+x[1],0);el("h2",`${c} / ${n} зөв`);
+if(full)try{if(c>=+(localStorage.getItem("best"+s)||0))localStorage.setItem("best"+s,c)}catch(e){}
+Object.keys(r).forEach(t=>bar(t,pct(r[t])));el("button","Үргэлжлүүлэх","go",()=>menu(s))}
+home();
+</script></body></html>
